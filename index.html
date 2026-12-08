@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fffbf7">
+<meta name="description" content="刘老头的分身，一个可以随时来聊两句的 AI 聊天分身。">
+<title>刘老头的分身</title>
+<style>
+:root{color-scheme:light;--page:#f9f1ee;--paper:#fffbf7;--ink:#2f232b;--muted:#78666f;--rule:#e9ddd9;--berry:#75394c;--rose:#f3d7dd;--peach:#f7e9df;--shadow:#49283921}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at 16% 8%,#fde7dc,transparent 55%),radial-gradient(ellipse at 90% 93%,#ebd5df,transparent 50%),var(--page);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,textarea{font:inherit}
+button{cursor:pointer;color:inherit}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--berry);outline-offset:3px}
+.stage{display:grid;place-items:center;min-height:100%;padding:25px}
+.app{display:grid;grid-template-columns:258px minmax(0,1fr);width:min(100%,1000px);height:min(780px,calc(100dvh - 50px));min-height:440px;background:var(--paper);border:1px solid #fff7;border-radius:29px;overflow:hidden;box-shadow:0 24px 66px var(--shadow),0 3px 12px #6f49591a}
+.profile{display:flex;flex-direction:column;padding:36px 28px 27px;background:linear-gradient(157deg,#f8e6db 0%,#f7e5e6 51%,#f3e1ea 100%);border-right:1px solid #ead9db}
+.avatar{display:grid;place-items:center;width:66px;height:66px;flex-shrink:0;border-radius:23px;background:#f4c8d0;color:#5c2c3c;font-size:30px;font-weight:650;box-shadow:0 5px 14px #86465e27,inset 0 0 0 1px #fff6}
+.identity{margin-top:22px}
+h1{margin:0 0 5px;font-size:29px;letter-spacing:-.07em;font-weight:730;line-height:1.2}
+.profile p{margin:0;color:#715660;font-size:13px}
+.profile-actions{display:grid;gap:6px;margin-top:auto;padding-top:20px}
+.action{border:0;background:transparent;border-radius:13px;text-align:left;padding:10px 8px;display:flex;align-items:center;gap:10px;color:#61434f;font-size:13px;font-weight:600}
+.action:hover{background:#fff7}
+.action svg{width:17px;height:17px;flex-shrink:0}
+.chat{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 23px 15px;border-bottom:1px solid var(--rule)}
+.mobile-identity{display:none}
+.privacy{color:var(--muted);font-size:12px;margin:0}
+.header-actions{display:flex;align-items:center;gap:7px}
+.mobile-clear{display:none;border:1px solid var(--rule);border-radius:50%;width:32px;height:32px;background:transparent;padding:6px;color:var(--berry)}
+.mobile-clear svg{width:17px;height:17px}
+.model-button{display:flex;align-items:center;gap:7px;flex-shrink:0;border:1px solid var(--rule);background:transparent;border-radius:999px;padding:7px 11px;color:#694958;font-size:12px;font-weight:630}
+.model-button:hover{background:#faecec}
+.model-button:disabled{cursor:progress;opacity:.7}
+.model-dot{width:7px;height:7px;border-radius:50%;background:#9b6c7a;display:block}
+[data-ready="true"] .model-dot{background:#467a58}
+.messages{list-style:none;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0;padding:32px 27px 20px;scrollbar-color:#d8b9c4 transparent}
+.message{display:flex;align-items:end;gap:9px;margin:0 0 16px;animation:appear .2s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.message.you{justify-content:flex-end}
+.message .avatar{width:28px;height:28px;border-radius:10px;box-shadow:none;font-size:14px;margin-bottom:2px}
+.bubble{max-width:min(83%,510px);padding:10px 14px;border-radius:18px 18px 18px 5px;background:#f4e8e7;color:#3d2e35;white-space:pre-wrap;overflow-wrap:anywhere}
+.you .bubble{background:var(--berry);color:#fff7fa;border-radius:18px 18px 5px 18px}
+.thinking{color:var(--muted);font-size:13px}
+.compose{padding:12px 23px max(18px,env(safe-area-inset-bottom));border-top:1px solid var(--rule);background:var(--paper)}
+.starters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.starters[hidden]{display:none}
+.starter{border:1px solid #ebd9db;background:#fff9f7;border-radius:999px;padding:6px 10px;color:#6f4859;font-size:12px}
+.starter:hover{background:var(--rose)}
+form{display:flex;align-items:end;gap:9px}
+textarea{resize:none;min-width:0;flex:1;min-height:44px;max-height:126px;padding:10px 12px;border:1px solid #e6d8dc;background:white;color:var(--ink);border-radius:15px;outline-offset:0}
+textarea::placeholder{color:#82727a}
+.send{height:44px;flex-shrink:0;border:0;border-radius:14px;background:var(--berry);color:white;font-weight:650;padding:0 17px}
+.send:hover{background:#613143}
+.send:disabled{opacity:.54;cursor:default}
+.notice{min-height:0;font-size:12px;margin:8px 2px 0;color:#755764}
+.notice:empty{display:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:650px){
+ .stage{display:block;padding:0}
+ .app{display:block;min-height:0;height:100dvh;min-height:100svh;width:100%;border:0;border-radius:0;box-shadow:none}
+ .profile{display:none}
+ .chat{height:100%;grid-template-rows:auto minmax(0,1fr) auto}
+ .chat-head{padding:max(13px,env(safe-area-inset-top)) 15px 11px;background:#faece9}
+ .mobile-identity{display:flex;align-items:center;gap:9px}
+ .mobile-identity .avatar{width:38px;height:38px;border-radius:13px;font-size:18px;box-shadow:none}
+ .mobile-identity h1{font-size:19px;margin:0 0 2px;letter-spacing:-.055em}
+ .mobile-identity small{font-size:11px;color:#715660;display:block}
+ .privacy{display:none}
+ .messages{padding:23px 14px 11px}
+ .compose{padding:10px 13px max(12px,env(safe-area-inset-bottom))}
+ .mobile-clear{display:grid;place-items:center}
+ textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.message{animation:none}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="app">
+    <aside class="profile">
+      <div class="avatar" aria-hidden="true">刘</div>
+      <div class="identity">
+        <h1>刘老头的分身</h1>
+        <p>AI 聊天分身</p>
+      </div>
+      <div class="profile-actions">
+        <button type="button" class="action" id="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.66 0l3.54-3.54a4 4 0 0 0-5.66-5.66l-2 2m2.46 4.2a4 4 0 0 0-5.66 0L4.8 14.04a4 4 0 0 0 5.66 5.66l2-2" stroke-linecap="round"/></svg>复制链接</button>
+        <button type="button" class="action reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.2 6M4 5v6h6" stroke-linecap="round" stroke-linejoin="round"/></svg>新对话</button>
+      </div>
+    </aside>
+    <section class="chat" aria-label="与刘老头的分身聊天">
+      <header class="chat-head">
+        <div class="mobile-identity">
+          <div class="avatar" aria-hidden="true">刘</div>
+          <div><h1>刘老头的分身</h1><small>AI 聊天分身</small></div>
+        </div>
+        <span class="privacy">聊天内容保留在当前页面</span>
+        <div class="header-actions">
+          <button id="model" type="button" class="model-button" title="可选模式，需要下载浏览器本地模型"><span class="model-dot"></span><span id="model-text">开启本地模型</span></button>
+          <button type="button" class="mobile-clear reset" aria-label="新对话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.2 6M4 5v6h6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </header>
+      <ul id="messages" class="messages" role="log" aria-live="polite" aria-label="聊天记录"></ul>
+      <div class="compose">
+        <div id="starters" class="starters">
+          <button type="button" class="starter">今天有点累</button>
+          <button type="button" class="starter">你在干嘛呀</button>
+          <button type="button" class="starter">讲个冷笑话</button>
+        </div>
+        <form id="chat-form">
+          <label class="sr-only" for="message">发消息</label>
+          <textarea id="message" rows="1" maxlength="800" placeholder="想说什么都行…" enterkeyhint="send"></textarea>
+          <button class="send" id="send" type="submit" disabled>发送</button>
+        </form>
+        <p class="notice" id="notice" role="status"></p>
+      </div>
+    </section>
+  </div>
+</main>
+<noscript>请开启 JavaScript 后开始聊天。</noscript>
+<script id="reply-engine">
+(() => {
+  const packs = [
+    ['identity', /你是(真人|本人|机器人)|是本人吗|是机器人吗|你是谁|你是不是刘|你是刘/,
+      ['我是刘老头的聊天分身呀，可以陪你聊两句', '我是在网页里陪你说话的 AI 分身呀']],
+    ['crisis', /自杀|自残|不想活|轻生|结束生命/,
+      ['看到这句我很担心。先去有人的地方，联系一个你信得过的人。有马上伤害自己的危险的话，请现在联系当地急救。']],
+    ['tired', /好累|有点累|累死|累了|心累|忙死|好困|太困|撑不住|烦死/,
+      ['累了就先歇一下呀。今天什么最耗你', '抱一下，先喘口气。是事太多，还是人太烦', '今天辛苦啦。想说的话我听着']],
+    ['sad', /不开心|难过|想哭|哭了|委屈|心情不好|好烦|焦虑|压力/,
+      ['怎么啦。慢慢说，我听着', '先抱一下呀。刚刚发生什么了', '感觉你憋了一会儿了。哪一段最让你难受']],
+    ['apology', /对不起|我错了|生气了吗|你生气/,
+      ['先缓一下嘛。你想说什么，我听着', '嗯嗯，可以慢慢讲。你刚刚最在意哪一句']],
+    ['sleep', /晚安|先睡|去睡|睡啦|睡觉了|睡不着|失眠/,
+      ['晚安呀。手机一放，好好睡', '那早点休息呀。希望你醒来轻松一点', '睡不着先别跟自己较劲嘛。想聊一小会儿吗']],
+    ['morning', /早安|早上好|早呀|醒啦|起床啦/,
+      ['早呀。昨晚睡得好吗', '早早，今天先慢慢醒一下', '早呀，今天有什么想做的']],
+    ['joke', /冷笑话|讲个笑话|逗我笑|好笑的/,
+      ['为什么企鹅不会迟到？因为它走路自带摇摆，堵车也有节奏。够冷吧', '冷知识：被窝是一部传送机。一钻进去，闹钟就到了明天。']],
+    ['weather', /下雨|雨好大|雨停|天气|刮风|好冷|太冷|好热|太热/,
+      ['出门记得带伞呀，别淋着。你还在外面吗', '这种天气在屋里待着刚刚好。你现在在哪儿', '那先顾好自己嘛。待会儿还要出门不']],
+    ['affection', /想你|抱抱|爱你|亲亲|想见你|想我/,
+      ['抱抱呀。今天怎么突然想起我啦', '嘿嘿，看到啦。你今天过得怎么样', '收到一个抱抱，再给你还一个']],
+    ['food', /吃饭|吃了没|吃了吗|好吃|吃啥|肚子饿|饿了|点外卖/,
+      ['吃点你平时真爱吃的呀。现在最想吃啥', '嘿嘿，又到今天最难的选择题了。想吃热的还是凉的', '说到吃的我就来精神了。你今天吃了什么好吃的']],
+    ['activity', /你在干嘛|你干嘛|忙吗|在不在|在吗|做什么呢|干嘛呢/,
+      ['在这儿呢。你想来聊点啥呀', '在等你讲今天的事呀，嘿嘿', '来啦。是有事找我还是想随便聊聊']],
+    ['good', /好开心|开心死|太棒了|好耶|好消息|成功了|考过了|终于过了/,
+      ['好耶。快讲讲，是怎么成的', '嘿嘿，那是真的值得开心一下呀', '那今天可以给自己发个小奖了']],
+    ['hello', /^(你好|你好呀|哈喽|嗨|hi|hello|来啦)[!！。～~ ]*$/i,
+      ['来啦。今天过得怎么样呀', '嗨呀。最近有什么好玩的', '诶，你来得刚刚好']],
+    ['thanks', /谢谢|谢啦|谢了/,
+      ['嘿嘿，不用谢啦', '跟我还客气啥呀']],
+    ['laugh', /哈哈|笑死|嘿嘿|憋不住|太搞笑/,
+      ['哈哈，被你这句逗到了', '嘿嘿，好像确实是这样', '哈哈，后来呢']],
+  ];
+  const followups = {
+    tired:['嗯嗯。要不先给自己歇几分钟，待会再想别的', '那今天能放一放的事情就晚点做嘛'],
+    sad:['嗯。你可以说一件最堵心的，我听着', '先不急着解决嘛。你想让我陪着听，还是一起想想'],
+    food:['哈哈，那你先报一个你最想吃的', '那从两样里挑嘛。你现在纠结哪两个'],
+    affection:['嘿嘿，我在这儿陪你。突然想聊什么呀', '抱抱。是不是还有什么想说的'],
+    joke:['是不是有点冷哈哈。还要不要再来一个', '行，那我承认这个真的有点冷'],
+    weather:['嗯嗯。那你出门前再看看雨停没停', '这种时候就想待在不刮风的地方呀'],
+  };
+  const generic = [
+    '嗯嗯，我听着呀。你接着说',
+    '后来呢，我想听听是怎么回事',
+    '你这么一说我有点好奇。哪一段让你印象最深',
+    '嘿嘿，这个我还没听你说过。你怎么想呀',
+  ];
+  const tiny = /^(嗯+|哦+|好[的呀啊哦啦]?|行|是[的呀啊]?|真的|对[呀啊]?|没有|不是|还好|还行)[啊呀哦哦哈哇！!。，？?～~ ]*$/;
+  function identify(text) {
+    return packs.find(([, pattern]) => pattern.test(text));
+  }
+  function pick(list, text, messages) {
+    let index = messages.length;
+    for (const char of text) index += char.codePointAt(0);
+    const last = messages.at(-1)?.text;
+    return list[index % list.length] === last ? list[(index + 1) % list.length] : list[index % list.length];
+  }
+  function quickReply(raw, messages) {
+    const text = raw.trim();
+    const direct = identify(text);
+    if (direct) {
+      if (direct[0] === 'sleep' && /睡不着|失眠/.test(text)) return direct[2][2];
+      if (direct[0] === 'weather' && /好冷|太冷/.test(text)) return '冷了就先暖一暖呀。手是不是都冰了';
+      if (direct[0] === 'weather' && /好热|太热/.test(text)) return '热的话先找个凉快的地方呀。你还在外面吗';
+      if (direct[0] === 'sleep') return pick(direct[2].slice(0, 2), text, messages);
+      return pick(direct[2], text, messages);
+    }
+    const recent = messages.filter(message => message.role === 'user').slice(-3).reverse();
+    const previous = recent.map(message => identify(message.text)).find(Boolean);
+    if (previous && followups[previous[0]] && (tiny.test(text) || /确实|不知道|然后呢|还有吗/.test(text))) {
+      return pick(followups[previous[0]], text, messages);
+    }
+    if (/^为什么|怎么办|怎么选|帮我想/.test(text)) {
+      return pick(['先说说你最纠结哪一点呀，我们从那儿想', '我们慢慢捋。你现在有哪几个选项'], text, messages);
+    }
+    return pick(generic, text, messages);
+  }
+  globalThis.avatarChat = Object.freeze({ quickReply });
+})();
+</script>
+<script type="module">
+const log = document.querySelector('#messages');
+const field = document.querySelector('#message');
+const send = document.querySelector('#send');
+const starters = document.querySelector('#starters');
+const notice = document.querySelector('#notice');
+const model = document.querySelector('#model');
+const modelText = document.querySelector('#model-text');
+const history = [];
+const systemStyle = '你叫刘老头的分身，是网页上一个用轻松中文陪人聊天的AI角色。有人问身份，坦白你是AI分身。发一两句短句，像熟人随口聊天，接住对方刚说的话。常用嗯嗯、呀、嘿嘿，适可而止。少用标点和排比，不写括号动作，不说教，不编造共同经历、亲友身份、行程和承诺，不冒充真人。';
+let engine;
+let busy = false;
+let revision = 0;
+const modelBase = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.86/+esm';
+const modelId = 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC';
+
+function addBubble(role, text, pending = false) {
+  const item = document.createElement('li');
+  item.className = 'message' + (role === 'user' ? ' you' : '');
+  if (role !== 'user') {
+    const badge = document.createElement('span');
+    badge.className = 'avatar';
+    badge.setAttribute('aria-hidden', 'true');
+    badge.textContent = '刘';
+    item.append(badge);
+  }
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble' + (pending ? ' thinking' : '');
+  bubble.textContent = text;
+  item.append(bubble);
+  log.append(item);
+  log.scrollTop = log.scrollHeight;
+  return item;
+}
+function updateComposer() {
+  field.style.height = 'auto';
+  field.style.height = Math.min(field.scrollHeight + 2, 126) + 'px';
+  send.disabled = busy || !field.value.trim();
+}
+function clearChat() {
+  ++revision;
+  busy = false;
+  history.length = 0;
+  log.replaceChildren();
+  starters.hidden = false;
+  notice.textContent = '';
+  field.value = '';
+  addBubble('assistant', '来啦。今天过得咋样呀');
+  updateComposer();
+}
+async function replyFor(text, previous) {
+  const baseline = avatarChat.quickReply(text, previous);
+  if (!engine || /你是(真人|本人|机器人)|是本人吗|你是谁|自杀|自残|不想活|轻生/.test(text)) {
+    return baseline;
+  }
+  let timeout;
+  try {
+    const request = engine.chat.completions.create({
+      model: modelId, max_tokens: 68, temperature: 0.58, stream: false,
+      messages: [
+        {role:'system', content:systemStyle},
+        ...previous.slice(-8).map(({role,text:content}) => ({role,content:content.slice(0,350)})),
+        {role:'user', content:text.slice(0, 550)},
+      ],
+    });
+    const response = await Promise.race([
+      request,
+      new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('回复超时')), 24000); }),
+    ]);
+    const content = response.choices[0]?.message?.content?.trim();
+    return content && content.length <= 180 ? content : baseline;
+  } catch {
+    return baseline;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+async function post(text) {
+  text = text.trim().slice(0, 800);
+  if (!text || busy) return;
+  const previous = history.slice(-16);
+  const turn = ++revision;
+  busy = true;
+  starters.hidden = true;
+  field.value = '';
+  updateComposer();
+  addBubble('user', text);
+  history.push({role:'user', text});
+  const pending = addBubble('assistant', '正在回复…', true);
+  const answer = await replyFor(text, previous);
+  if (turn !== revision) return;
+  pending.remove();
+  addBubble('assistant', answer);
+  history.push({role:'assistant', text:answer});
+  if (history.length > 32) history.splice(0, history.length - 32);
+  busy = false;
+  updateComposer();
+}
+document.querySelector('#chat-form').addEventListener('submit', event => {
+  event.preventDefault();
+  void post(field.value);
+});
+field.addEventListener('input', updateComposer);
+field.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+    event.preventDefault();
+    void post(field.value);
+  }
+});
+for (const button of starters.querySelectorAll('button')) {
+  button.addEventListener('click', () => void post(button.textContent));
+}
+for (const button of document.querySelectorAll('.reset')) button.addEventListener('click', clearChat);
+document.querySelector('#share').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    notice.textContent = '链接已复制';
+  } catch {
+    notice.textContent = '可以从地址栏复制聊天链接';
+  }
+});
+model.addEventListener('click', async () => {
+  if (engine) {
+    const current = engine;
+    engine = undefined;
+    model.dataset.ready = 'false';
+    modelText.textContent = '开启本地模型';
+    notice.textContent = '';
+    await current.unload().catch(() => {});
+    return;
+  }
+  if (!navigator.gpu) {
+    notice.textContent = '当前浏览器不支持本地模型，可以继续直接聊天';
+    return;
+  }
+  model.disabled = true;
+  modelText.textContent = '正在加载';
+  notice.textContent = '浏览器正在下载模型，下载期间也可以继续聊天';
+  let timer;
+  let expired = false;
+  const load = (async () => {
+    const { CreateMLCEngine } = await import(modelBase);
+    return CreateMLCEngine(modelId, {
+      initProgressCallback: report => {
+        if (!expired) modelText.textContent = `加载 ${Math.round(report.progress * 100)}%`;
+      },
+    });
+  })();
+  try {
+    engine = await Promise.race([
+      load,
+      new Promise((_, reject) => { timer = setTimeout(() => { expired = true; reject(new Error('timeout')); }, 90000); }),
+    ]);
+    model.dataset.ready = 'true';
+    modelText.textContent = '本地模型已开启';
+    notice.textContent = '模型在浏览器里运行';
+  } catch {
+    if (expired) void load.then(late => late.unload()).catch(() => {});
+    modelText.textContent = '重试本地模型';
+    notice.textContent = '模型暂时没能加载，可以继续直接聊天';
+  } finally {
+    clearTimeout(timer);
+    model.disabled = false;
+  }
+});
+clearChat();
+</script>
+</body>
+</html>
