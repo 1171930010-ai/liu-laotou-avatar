@@ -26,18 +26,18 @@ h1{margin:0 0 5px;font-size:29px;letter-spacing:-.07em;font-weight:730;line-heig
 .action:hover{background:#fff7}
 .action svg{width:17px;height:17px;flex-shrink:0}
 .chat{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-.chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 23px 15px;border-bottom:1px solid var(--rule)}
+.chat-head{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 23px 15px;border-bottom:1px solid var(--rule)}
 .mobile-identity{display:none}
 .privacy{color:var(--muted);font-size:12px;margin:0}
-.header-actions{display:flex;align-items:center;gap:7px}
-.mobile-clear{display:none;border:1px solid var(--rule);border-radius:50%;width:32px;height:32px;background:transparent;padding:6px;color:var(--berry)}
-.mobile-clear svg{width:17px;height:17px}
+.header-actions,.tool-panel{display:flex;align-items:center;gap:5px}
+.mobile-action,.mobile-tool{display:none}
 .model-button{display:flex;align-items:center;gap:7px;flex-shrink:0;border:1px solid var(--rule);background:transparent;border-radius:999px;padding:7px 11px;color:#694958;font-size:12px;font-weight:630}
 .model-button:hover{background:#faecec}
 .model-button:disabled{cursor:progress;opacity:.7}
 .model-dot{width:7px;height:7px;border-radius:50%;background:#9b6c7a;display:block}
 [data-ready="true"] .model-dot{background:#467a58}
-.messages{list-style:none;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0;padding:32px 27px 20px;scrollbar-color:#d8b9c4 transparent}
+.feed{display:flex;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;padding:30px 27px 15px;scrollbar-color:#d8b9c4 transparent}
+.messages{list-style:none;flex:0 0 auto;margin:0;padding:0}
 .message{display:flex;align-items:end;gap:9px;margin:0 0 16px;animation:appear .2s ease-out}
 @keyframes appear{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 .message.you{justify-content:flex-end}
@@ -46,7 +46,7 @@ h1{margin:0 0 5px;font-size:29px;letter-spacing:-.07em;font-weight:730;line-heig
 .you .bubble{background:var(--berry);color:#fff7fa;border-radius:18px 18px 5px 18px}
 .thinking{color:var(--muted);font-size:13px}
 .compose{padding:12px 23px max(18px,env(safe-area-inset-bottom));border-top:1px solid var(--rule);background:var(--paper)}
-.starters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.starters{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto}
 .starters[hidden]{display:none}
 .starter{border:1px solid #ebd9db;background:#fff9f7;border-radius:999px;padding:6px 10px;color:#6f4859;font-size:12px}
 .starter:hover{background:var(--rose)}
@@ -59,21 +59,38 @@ textarea::placeholder{color:#82727a}
 .notice{min-height:0;font-size:12px;margin:8px 2px 0;color:#755764}
 .notice:empty{display:none}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(max-width:650px){
- .stage{display:block;padding:0}
- .app{display:block;min-height:0;height:100dvh;min-height:100svh;width:100%;border:0;border-radius:0;box-shadow:none}
+@media(max-width:650px),(max-height:480px) and (pointer:coarse){
+ html,body{overflow:hidden;overscroll-behavior:none;background:var(--paper)}
+ .stage{display:block;min-height:0;padding:0}
+ .app{position:fixed;inset-inline:0;top:var(--chat-top,0px);display:block;min-height:0;height:var(--chat-height,100vh);width:100%;border:0;border-radius:0;box-shadow:none}
  .profile{display:none}
  .chat{height:100%;grid-template-rows:auto minmax(0,1fr) auto}
- .chat-head{padding:max(13px,env(safe-area-inset-top)) 15px 11px;background:#faece9}
- .mobile-identity{display:flex;align-items:center;gap:9px}
- .mobile-identity .avatar{width:38px;height:38px;border-radius:13px;font-size:18px;box-shadow:none}
- .mobile-identity h1{font-size:19px;margin:0 0 2px;letter-spacing:-.055em}
- .mobile-identity small{font-size:11px;color:#715660;display:block}
+ .chat-head{padding:calc(9px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 9px max(14px,env(safe-area-inset-left));background:#fcf0ee}
+ .mobile-identity{display:flex;align-items:center;gap:9px;min-width:0}
+ .mobile-identity .avatar{width:39px;height:39px;border-radius:14px;font-size:19px;box-shadow:none}
+ .mobile-identity h1{font-size:clamp(17px,4.6vw,21px);margin:0 0 2px;letter-spacing:-.05em;white-space:nowrap}
+ .mobile-identity small{font-size:11px;color:#765462;display:block}
  .privacy{display:none}
- .messages{padding:23px 14px 11px}
- .compose{padding:10px 13px max(12px,env(safe-area-inset-bottom))}
- .mobile-clear{display:grid;place-items:center}
- textarea{font-size:16px}
+ .header-actions{gap:3px;flex-shrink:0}
+ .mobile-action{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:14px;background:transparent;color:var(--berry)}
+ .mobile-action:active,.mobile-action[aria-expanded="true"]{background:#f4dce1}
+ .mobile-action svg{width:21px;height:21px;stroke-width:1.7}
+ .tool-panel{position:absolute;top:calc(100% - 3px);right:max(12px,env(safe-area-inset-right));min-width:178px;display:none;padding:5px;flex-direction:column;align-items:stretch;gap:1px;border:1px solid var(--rule);border-radius:16px;background:var(--paper);box-shadow:0 10px 32px var(--shadow)}
+ .tool-panel.is-open{display:flex}
+ .tool-panel .model-button,.mobile-tool{display:flex;align-items:center;gap:8px;min-height:44px;width:100%;padding:10px 12px;text-align:left;border:0;border-radius:11px;background:transparent;color:#61434f;font-size:14px;font-weight:600}
+ .mobile-tool:active,.tool-panel .model-button:active{background:#fae8eb}
+ .mobile-tool svg{width:17px;height:17px;flex-shrink:0}
+ .feed{padding:22px max(13px,env(safe-area-inset-right)) 9px max(13px,env(safe-area-inset-left))}
+ .message{gap:7px;margin-bottom:13px}
+ .bubble{padding:10px 13px;max-width:86%;font-size:15px}
+ .starters{margin:2px 0 0 35px;gap:6px}
+ .starter{min-height:40px;font-size:13px;padding:7px 10px}
+ .compose{padding:8px max(12px,env(safe-area-inset-right)) max(11px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+ .keyboard-visible .compose{padding-bottom:8px}
+ form{gap:8px}
+ textarea{font-size:16px;min-height:48px;padding:10px 12px;border-radius:17px}
+ .send{min-width:62px;height:48px;border-radius:16px;padding:0 14px}
+ .notice{overflow-wrap:anywhere}
 }
 @media(prefers-reduced-motion:reduce){.message{animation:none}}
 </style>
@@ -88,7 +105,7 @@ textarea::placeholder{color:#82727a}
         <p>AI 聊天分身</p>
       </div>
       <div class="profile-actions">
-        <button type="button" class="action" id="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.66 0l3.54-3.54a4 4 0 0 0-5.66-5.66l-2 2m2.46 4.2a4 4 0 0 0-5.66 0L4.8 14.04a4 4 0 0 0 5.66 5.66l2-2" stroke-linecap="round"/></svg>复制链接</button>
+        <button type="button" class="action" data-share="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.66 0l3.54-3.54a4 4 0 0 0-5.66-5.66l-2 2m2.46 4.2a4 4 0 0 0-5.66 0L4.8 14.04a4 4 0 0 0 5.66 5.66l2-2" stroke-linecap="round"/></svg>复制链接</button>
         <button type="button" class="action reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.2 6M4 5v6h6" stroke-linecap="round" stroke-linejoin="round"/></svg>新对话</button>
       </div>
     </aside>
@@ -100,17 +117,24 @@ textarea::placeholder{color:#82727a}
         </div>
         <span class="privacy">聊天内容保留在当前页面</span>
         <div class="header-actions">
-          <button id="model" type="button" class="model-button" title="可选模式，需要下载浏览器本地模型"><span class="model-dot"></span><span id="model-text">开启本地模型</span></button>
-          <button type="button" class="mobile-clear reset" aria-label="新对话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.2 6M4 5v6h6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="mobile-action" data-share="system" aria-label="分享聊天链接"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a1 1 0 0 0-1-1h-2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="mobile-action" id="tools-toggle" aria-label="聊天选项" aria-controls="chat-tools" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+          <div class="tool-panel" id="chat-tools">
+            <button type="button" class="mobile-tool reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.2 6M4 5v6h6" stroke-linecap="round" stroke-linejoin="round"/></svg>新对话</button>
+            <button type="button" class="mobile-tool" data-share="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10" stroke-linecap="round"/></svg>复制链接</button>
+            <button id="model" type="button" class="model-button" title="可选模式，需要下载浏览器本地模型"><span class="model-dot"></span><span id="model-text">开启本地模型</span></button>
+          </div>
         </div>
       </header>
-      <ul id="messages" class="messages" role="log" aria-live="polite" aria-label="聊天记录"></ul>
-      <div class="compose">
+      <div id="feed" class="feed">
+        <ul id="messages" class="messages" role="log" aria-live="polite" aria-label="聊天记录"></ul>
         <div id="starters" class="starters">
           <button type="button" class="starter">今天有点累</button>
           <button type="button" class="starter">你在干嘛呀</button>
           <button type="button" class="starter">讲个冷笑话</button>
         </div>
+      </div>
+      <div class="compose">
         <form id="chat-form">
           <label class="sr-only" for="message">发消息</label>
           <textarea id="message" rows="1" maxlength="800" placeholder="想说什么都行…" enterkeyhint="send"></textarea>
@@ -207,19 +231,53 @@ textarea::placeholder{color:#82727a}
 </script>
 <script type="module">
 const log = document.querySelector('#messages');
+const feed = document.querySelector('#feed');
 const field = document.querySelector('#message');
 const send = document.querySelector('#send');
 const starters = document.querySelector('#starters');
 const notice = document.querySelector('#notice');
 const model = document.querySelector('#model');
 const modelText = document.querySelector('#model-text');
+const toolsToggle = document.querySelector('#tools-toggle');
+const toolsPanel = document.querySelector('#chat-tools');
+const mobile = window.matchMedia('(max-width:650px),(max-height:480px) and (pointer:coarse)');
+const viewport = window.visualViewport;
 const history = [];
 const systemStyle = '你叫刘老头的分身，是网页上一个用轻松中文陪人聊天的AI角色。有人问身份，坦白你是AI分身。发一两句短句，像熟人随口聊天，接住对方刚说的话。常用嗯嗯、呀、嘿嘿，适可而止。少用标点和排比，不写括号动作，不说教，不编造共同经历、亲友身份、行程和承诺，不冒充真人。';
 let engine;
 let busy = false;
 let revision = 0;
+let viewportFrame = 0;
+let hadInputFocus = false;
 const modelBase = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.86/+esm';
 const modelId = 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC';
+
+function feedToBottom() {
+  feed.scrollTop = feed.scrollHeight;
+}
+function updateViewport() {
+  if (viewportFrame) return;
+  viewportFrame = requestAnimationFrame(() => {
+    viewportFrame = 0;
+    if (!mobile.matches || (viewport && Math.abs(viewport.scale - 1) > 0.05)) return;
+    const wasAtBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 36;
+    const height = Math.floor(viewport?.height || window.innerHeight);
+    const top = Math.max(0, Math.round(viewport?.offsetTop || 0));
+    const root = document.documentElement;
+    root.style.setProperty('--chat-height', height + 'px');
+    root.style.setProperty('--chat-top', top + 'px');
+    const keyboardOpen = document.activeElement === field
+      && document.documentElement.clientHeight - height > 95;
+    root.classList.toggle('keyboard-visible', keyboardOpen);
+    updateComposer();
+    if (wasAtBottom) feedToBottom();
+  });
+}
+function showTools(open, restoreFocus = false) {
+  toolsPanel.classList.toggle('is-open', open);
+  toolsToggle.setAttribute('aria-expanded', String(open));
+  if (!open && restoreFocus && mobile.matches) toolsToggle.focus();
+}
 
 function addBubble(role, text, pending = false) {
   const item = document.createElement('li');
@@ -236,17 +294,19 @@ function addBubble(role, text, pending = false) {
   bubble.textContent = text;
   item.append(bubble);
   log.append(item);
-  log.scrollTop = log.scrollHeight;
+  feedToBottom();
   return item;
 }
 function updateComposer() {
   field.style.height = 'auto';
-  field.style.height = Math.min(field.scrollHeight + 2, 126) + 'px';
+  const cap = mobile.matches ? Math.max(60, Math.min(116, (viewport?.height || innerHeight) * 0.27)) : 126;
+  field.style.height = Math.min(field.scrollHeight + 2, cap) + 'px';
   send.disabled = busy || !field.value.trim();
 }
 function clearChat() {
   ++revision;
   busy = false;
+  hadInputFocus = false;
   history.length = 0;
   log.replaceChildren();
   starters.hidden = false;
@@ -305,9 +365,14 @@ async function post(text) {
 }
 document.querySelector('#chat-form').addEventListener('submit', event => {
   event.preventDefault();
+  if (hadInputFocus) field.focus({preventScroll:true});
+  hadInputFocus = false;
   void post(field.value);
 });
+send.addEventListener('pointerdown', () => { hadInputFocus = document.activeElement === field; });
 field.addEventListener('input', updateComposer);
+field.addEventListener('focus', updateViewport);
+field.addEventListener('blur', updateViewport);
 field.addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
     event.preventDefault();
@@ -317,16 +382,45 @@ field.addEventListener('keydown', event => {
 for (const button of starters.querySelectorAll('button')) {
   button.addEventListener('click', () => void post(button.textContent));
 }
-for (const button of document.querySelectorAll('.reset')) button.addEventListener('click', clearChat);
-document.querySelector('#share').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(location.href);
-    notice.textContent = '链接已复制';
-  } catch {
-    notice.textContent = '可以从地址栏复制聊天链接';
+toolsToggle.addEventListener('click', () => showTools(!toolsPanel.classList.contains('is-open')));
+document.addEventListener('pointerdown', event => {
+  if (toolsPanel.classList.contains('is-open') && !event.target.closest('.header-actions')) {
+    showTools(false);
   }
 });
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && toolsPanel.classList.contains('is-open')) showTools(false, true);
+});
+for (const button of document.querySelectorAll('.reset')) {
+  button.addEventListener('click', () => {
+    const wasOpen = toolsPanel.classList.contains('is-open');
+    showTools(false, wasOpen);
+    clearChat();
+  });
+}
+for (const button of document.querySelectorAll('[data-share]')) {
+  button.addEventListener('click', async () => {
+    const wasOpen = toolsPanel.classList.contains('is-open');
+    showTools(false, wasOpen);
+    if (button.dataset.share === 'system' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({title:document.title, url:location.href});
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(location.href);
+      notice.textContent = '链接已复制';
+    } catch {
+      notice.textContent = '可以从地址栏复制聊天链接';
+    }
+  });
+}
 model.addEventListener('click', async () => {
+  const wasOpen = toolsPanel.classList.contains('is-open');
+  showTools(false, wasOpen);
   if (engine) {
     const current = engine;
     engine = undefined;
@@ -370,7 +464,15 @@ model.addEventListener('click', async () => {
     model.disabled = false;
   }
 });
+viewport?.addEventListener('resize', updateViewport);
+viewport?.addEventListener('scroll', updateViewport, {passive:true});
+window.addEventListener('resize', updateViewport);
+mobile.addEventListener('change', () => {
+  showTools(false);
+  updateViewport();
+});
 clearChat();
+updateViewport();
 </script>
 </body>
 </html>
