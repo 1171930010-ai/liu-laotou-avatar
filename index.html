@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fffbf7">
+<meta name="referrer" content="no-referrer">
 <meta name="description" content="刘老头的分身，一个可以随时来聊两句的 AI 聊天分身。">
 <title>刘老头的分身</title>
 <style>
@@ -242,6 +243,9 @@ const toolsToggle = document.querySelector('#tools-toggle');
 const toolsPanel = document.querySelector('#chat-tools');
 const mobile = window.matchMedia('(max-width:650px),(max-height:480px) and (pointer:coarse)');
 const viewport = window.visualViewport;
+const inviteFromLink = new URLSearchParams(location.hash.slice(1)).get('flash') ?? '';
+const flashInvite = /^[A-Za-z0-9_-]{30,100}$/.test(inviteFromLink) ? inviteFromLink : '';
+const flashEndpoint = 'https://liu-laotou-flash-gateway.liuhw2580.chatgpt.site/v1/chat';
 const history = [];
 const systemStyle = '你叫刘老头的分身，是网页上一个用轻松中文陪人聊天的AI角色。有人问身份，坦白你是AI分身。发一两句短句，像熟人随口聊天，接住对方刚说的话。常用嗯嗯、呀、嘿嘿，适可而止。少用标点和排比，不写括号动作，不说教，不编造共同经历、亲友身份、行程和承诺，不冒充真人。';
 let engine;
@@ -315,8 +319,43 @@ function clearChat() {
   addBubble('assistant', '来啦。今天过得咋样呀');
   updateComposer();
 }
+async function askFlash(text, previous) {
+  const messages = previous.slice(-8).map(({role,text}) => ({role,content:text.slice(0,240)}));
+  messages.push({role:'user',content:text.slice(0,800)});
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(),26000);
+  try {
+    const result = await fetch(flashEndpoint,{
+      method:'POST', credentials:'omit', cache:'no-store', referrerPolicy:'no-referrer',
+      headers:{'Content-Type':'application/json','X-Flash-Invite':flashInvite},
+      body:JSON.stringify({messages}), signal:controller.signal,
+    });
+    if (!result.ok) {
+      if (result.status === 429) notice.textContent = 'Flash 暂时达到使用上限，先用网页内置回复。';
+      else if (result.status === 401) notice.textContent = '这条 Flash 分享链接已失效，先用网页内置回复。';
+      else notice.textContent = 'Flash 暂时连不上，先用网页内置回复。';
+      return null;
+    }
+    const data = await result.json();
+    if (data.model !== 'deepseek-flash' || typeof data.reply !== 'string' || !data.reply.trim()) {
+      notice.textContent = 'Flash 暂时没有返回回复，先用网页内置回复。';
+      return null;
+    }
+    notice.textContent = '本条回复由 DeepSeek Flash 生成';
+    return data.reply;
+  } catch {
+    notice.textContent = 'Flash 暂时连不上，先用网页内置回复。';
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 async function replyFor(text, previous) {
   const baseline = avatarChat.quickReply(text, previous);
+  if (flashInvite) {
+    if (/自杀|自残|不想活|轻生/.test(text)) return baseline;
+    return await askFlash(text, previous) || baseline;
+  }
   if (!engine || /你是(真人|本人|机器人)|是本人吗|你是谁|自杀|自残|不想活|轻生/.test(text)) {
     return baseline;
   }
@@ -471,6 +510,12 @@ mobile.addEventListener('change', () => {
   showTools(false);
   updateViewport();
 });
+if (flashInvite) {
+  document.querySelector('.mobile-identity small').textContent = 'AI 分身 · DeepSeek Flash';
+  document.querySelector('.profile p').textContent = 'AI 分身 · DeepSeek Flash';
+  document.querySelector('.privacy').textContent = '当前对话发送到 DeepSeek 生成回复';
+  model.style.display = 'none';
+}
 clearChat();
 updateViewport();
 </script>
